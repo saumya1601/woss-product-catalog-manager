@@ -1,0 +1,32 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Saved Wishlist</h1>
+      <p class="page-subtitle">Client-side favorites backed by shared catalog state.</p>
+    </div>
+    <div class="page-header__actions">
+      <a routerLink="/categories" class="btn btn--secondary">Browse Categories</a>
+    </div>
+  </header>
+
+  @if (mutationError$ | async; as mutationError) {
+    <app-error-banner
+      [message]="mutationError"
+      [dismissible]="true"
+      (dismiss)="dismissMutationError()"
+    />
+  }
+
+  <app-product-grid
+    mode="wishlist"
+    [products]="(wishlist$ | async) ?? []"
+    [showPagination]="false"
+    [wishlistIds]="(wishlistIds$ | async) ?? emptySet"
+    [busyProductId]="busyProductId()"
+    emptyTitle="Your wishlist is empty"
+    emptyMessage="Click the heart icon on any product row to save it here."
+    (toggleOutOfStock)="onToggleOutOfStock($event)"
+    (deleteConfirmed)="onDeleteProduct($event)"
+    (toggleWishlist)="onToggleWishlist($event)"
+  />
+</section>

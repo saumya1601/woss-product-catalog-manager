@@ -1,0 +1,67 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Categories</h1>
+      <p class="page-subtitle page-subtitle--mono">
+        GET /products/categories · {{ (categories$ | async)?.length ?? 0 }} categories
+      </p>
+    </div>
+
+    <div class="filter-box">
+      <label for="category-filter-input" class="sr-only">Filter categories</label>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="category-filter-input"
+        type="search"
+        class="filter-box__input"
+        [formControl]="filterControl"
+        placeholder="Filter categories..."
+      />
+    </div>
+  </header>
+
+  @if (notice$ | async; as notice) {
+    <app-error-banner [message]="notice" [dismissible]="true" (dismiss)="dismissNotice()" />
+  }
+
+  @if (error$ | async; as errorMessage) {
+    <app-error-banner
+      variant="card"
+      title="Couldn't load categories"
+      [message]="errorMessage"
+      [retryable]="true"
+      (retry)="retry()"
+    />
+  }
+
+  @if (loading$ | async) {
+    <app-loading-spinner label="Loading categories..." />
+  } @else if (filteredCategories$ | async; as categories) {
+    @if (categories.length === 0) {
+      <p class="muted-note">No matching categories found.</p>
+    } @else {
+      <div class="category-grid">
+        @for (category of categories; track category.slug) {
+          <a [routerLink]="['/categories', category.slug]" class="category-card">
+            <div class="category-card__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div class="category-card__body">
+              <h2 class="category-card__title">{{ category.slug }}</h2>
+              @if (category.count !== undefined) {
+                <span class="category-card__count mono">{{ category.count }} products</span>
+              } @else {
+                <span class="category-card__count mono">Counting...</span>
+              }
+            </div>
+          </a>
+        }
+      </div>
+    }
+  }
+</section>

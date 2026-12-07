@@ -1,12 +1,24 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
+import { CatalogStoreService } from './core/services/catalog-store.service';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [AsyncPipe, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
+  styleUrl: './app.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly title = signal('product-catalog-manager');
+  private readonly store = inject(CatalogStoreService);
+
+  readonly simulateFailure$ = this.store.simulateFailure$;
+  readonly wishlistCount$ = this.store.wishlist$.pipe(map((items) => items.length));
+
+  onSimulateFailureToggle(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.store.setSimulateFailure(input.checked);
+  }
 }

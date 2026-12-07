@@ -1,0 +1,166 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Overview across all categories and products</p>
+    </div>
+    <div class="page-header__actions">
+      <button type="button" class="btn btn--primary" (click)="showCreateForm.set(true)">
+        + Add Product
+      </button>
+    </div>
+  </header>
+
+  @if (mutationError$ | async; as mutationError) {
+    <app-error-banner
+      [message]="mutationError"
+      [dismissible]="true"
+      (dismiss)="dismissMutationError()"
+    />
+  }
+
+  @if (error$ | async; as errorMessage) {
+    <app-error-banner [message]="errorMessage" [retryable]="true" (retry)="loadSummary()" />
+  }
+
+  @if (loading$ | async) {
+    <app-loading-spinner label="Loading catalog overview..." [inline]="true" />
+  }
+
+  @if (stats$ | async; as stats) {
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-card__label">TOTAL CATEGORIES</span>
+        <strong class="stat-card__value mono">{{ stats.totalCategories }}</strong>
+        <span class="stat-card__trend stat-card__trend--positive">
+          Active DummyJSON categories
+        </span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-card__label">TOTAL PRODUCTS</span>
+        <strong class="stat-card__value mono">{{ stats.totalProducts }}</strong>
+        <span class="stat-card__trend stat-card__trend--positive">
+          Fetched via limit=1 query
+        </span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-card__label">AVG. PRICE</span>
+        <strong class="stat-card__value mono">
+          @if (stats.averagePrice !== null) {
+            {{ stats.averagePrice | currency: 'USD' : 'symbol' : '1.2-2' }}
+          } @else {
+            —
+          }
+        </strong>
+        <span class="stat-card__trend">
+          {{ stats.lastViewLabel }}
+          @if (stats.averageRating !== null) {
+            · ★ {{ stats.averageRating | number: '1.2-2' }}
+          }
+        </span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-card__label">OUT OF STOCK</span>
+        <strong class="stat-card__value mono">{{ stats.outOfStockCount }}</strong>
+        <span class="stat-card__trend">
+          {{ stats.pageItemCount }} items on active page
+        </span>
+      </article>
+    </div>
+
+    <div class="dashboard-panels">
+      <article class="panel-card">
+        <h2 class="panel-card__title">Products by stock status</h2>
+        @if (stats.pageItemCount === 0) {
+          <p class="panel-card__empty">
+            Visit a category or search page to compute live stock distribution from the loaded page.
+          </p>
+        } @else {
+          <div class="status-bars">
+            <div class="status-row">
+              <div class="status-row__header">
+                <span>In stock</span>
+                <span class="mono">
+                  {{ stats.inStockCount }} ({{ percentOf(stats.inStockCount, stats.pageItemCount) }}%)
+                </span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class="progress-fill progress-fill--success"
+                  [style.width.%]="percentOf(stats.inStockCount, stats.pageItemCount)"
+                ></div>
+              </div>
+            </div>
+
+            <div class="status-row">
+              <div class="status-row__header">
+                <span>Low stock</span>
+                <span class="mono">
+                  {{ stats.lowStockCount }} ({{ percentOf(stats.lowStockCount, stats.pageItemCount) }}%)
+                </span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class="progress-fill progress-fill--warning"
+                  [style.width.%]="percentOf(stats.lowStockCount, stats.pageItemCount)"
+                ></div>
+              </div>
+            </div>
+
+            <div class="status-row">
+              <div class="status-row__header">
+                <span>Out of stock</span>
+                <span class="mono">
+                  {{ stats.outOfStockCount }} ({{ percentOf(stats.outOfStockCount, stats.pageItemCount) }}%)
+                </span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class="progress-fill progress-fill--danger"
+                  [style.width.%]="percentOf(stats.outOfStockCount, stats.pageItemCount)"
+                ></div>
+              </div>
+            </div>
+          </div>
+        }
+      </article>
+
+      <article class="panel-card">
+        <h2 class="panel-card__title">Top categories</h2>
+        @if (stats.topCategories.length === 0) {
+          <p class="panel-card__empty">Loading categories...</p>
+        } @else {
+          <ul class="top-categories">
+            @for (category of stats.topCategories; track category.slug) {
+              <li class="top-categories__item">
+                <a [routerLink]="['/categories', category.slug]" class="top-categories__link mono">
+                  {{ category.slug }}
+                </a>
+                <span class="top-categories__count mono">
+                  @if (category.count !== undefined) {
+                    {{ category.count }} products
+                  } @else {
+                    ...
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+        <a routerLink="/categories" class="panel-card__footer-link">View all categories →</a>
+      </article>
+    </div>
+  }
+</section>
+
+<app-product-form
+  [open]="showCreateForm()"
+  [modal]="true"
+  [categories]="(categories$ | async) ?? []"
+  [submitting]="creatingProduct()"
+  (submitted)="onCreateProduct($event)"
+  (cancelled)="showCreateForm.set(false)"
+/>

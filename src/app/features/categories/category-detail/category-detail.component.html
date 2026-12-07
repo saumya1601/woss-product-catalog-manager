@@ -1,0 +1,85 @@
+@if (query$ | async; as query) {
+  <section class="page">
+    <div class="breadcrumb">
+      <a routerLink="/categories" class="breadcrumb__link">Categories</a>
+      <span class="breadcrumb__sep">/</span>
+      <span class="breadcrumb__current">{{ query.slug }}</span>
+    </div>
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title page-title--capitalize">{{ query.slug }}</h1>
+        @if (loadError()) {
+          <p class="page-subtitle page-subtitle--mono page-subtitle--error">
+            GET /products/category/{{ query.slug }} · request failed
+          </p>
+        } @else {
+          <p class="page-subtitle page-subtitle--mono">
+            GET /products/category/{{ query.slug }} · {{ total$ | async }} products total
+          </p>
+        }
+      </div>
+
+      <div class="page-header__actions">
+        <button type="button" class="btn btn--primary" (click)="showCreateForm.set(true)">
+          + Add Product
+        </button>
+      </div>
+    </header>
+
+    @if (mutationError$ | async; as mutationError) {
+      <app-error-banner
+        [message]="mutationError"
+        [dismissible]="true"
+        (dismiss)="dismissMutationError()"
+      />
+    }
+
+    @if (loadError(); as errorMessage) {
+      <app-error-banner
+        variant="card"
+        title="Couldn't load products"
+        message="Something went wrong while fetching this category from the server. Check your connection and try again."
+        [detail]="errorMessage + ' · ' + endpointHint(query)"
+        [retryable]="true"
+        (retry)="retryLoad()"
+      />
+    } @else if (loading()) {
+      <app-loading-spinner [label]="'Loading ' + query.slug + ' products...'" />
+    } @else {
+      <app-product-grid
+        mode="category"
+        [products]="(products$ | async) ?? []"
+        [total]="(total$ | async) ?? 0"
+        [limit]="query.limit"
+        [skip]="query.skip"
+        [sortBy]="query.sortBy"
+        [order]="query.order"
+        [showSort]="true"
+        [loading]="loading()"
+        [endpointHint]="endpointHint(query)"
+        [wishlistIds]="(wishlistIds$ | async) ?? emptySet"
+        [busyProductId]="busyProductId()"
+        emptyTitle="No products in this category"
+        [emptyMessage]="emptyCategoryMessage(query.slug)"
+        emptyActionLabel="+ Add your first product"
+        (sortChange)="onSortChange($event)"
+        (pageChange)="onPageChange($event)"
+        (toggleOutOfStock)="onToggleOutOfStock($event)"
+        (deleteConfirmed)="onDeleteProduct($event)"
+        (toggleWishlist)="onToggleWishlist($event)"
+        (emptyAction)="showCreateForm.set(true)"
+      />
+    }
+  </section>
+
+  <app-product-form
+    [open]="showCreateForm()"
+    [modal]="true"
+    [defaultCategory]="query.slug"
+    [categories]="(categories$ | async) ?? []"
+    [submitting]="creatingProduct()"
+    (submitted)="onCreateProduct($event)"
+    (cancelled)="showCreateForm.set(false)"
+  />
+}
