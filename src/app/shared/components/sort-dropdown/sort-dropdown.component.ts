@@ -26,6 +26,10 @@ export class SortDropdownComponent {
 
   readonly selectedValue = computed(() => `${this.sortBy()}:${this.order()}`);
 
+  optionValue(option: SortOption): string {
+    return `${option.sortBy}:${option.order}`;
+  }
+
   onSelectionChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     const [sortBy, order] = select.value.split(':') as [SortField, SortOrder];
