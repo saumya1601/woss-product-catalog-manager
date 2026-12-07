@@ -1,0 +1,14 @@
+<div class="sort-control">
+  <label for="catalog-sort-select" class="sr-only">Sort products</label>
+  <select
+    id="catalog-sort-select"
+    class="sort-control__select"
+    [value]="selectedValue()"
+    [disabled]="disabled()"
+    (change)="onSelectionChange($event)"
+  >
+    @for (option of options(); track option.sortBy + ':' + option.order) {
+      <option [value]="option.sortBy + ':' + option.order">Sort by: {{ option.label }}</option>
+    }
+  </select>
+</div>

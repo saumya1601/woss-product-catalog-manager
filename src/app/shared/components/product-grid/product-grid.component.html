@@ -1,0 +1,170 @@
+@if (products().length === 0) {
+  <div class="empty-card">
+    <div class="empty-card__icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+        <path d="m3.3 7 8.7 5 8.7-5"></path>
+        <path d="M12 22V12"></path>
+      </svg>
+    </div>
+    <h2 class="empty-card__title">{{ emptyTitle() }}</h2>
+    <p class="empty-card__message">{{ emptyMessage() }}</p>
+    @if (emptyActionLabel()) {
+      <button type="button" class="btn btn--primary" (click)="emptyAction.emit()">
+        {{ emptyActionLabel() }}
+      </button>
+    }
+  </div>
+} @else {
+  <div class="table-card">
+    <div class="table-card__toolbar">
+      <span class="table-card__summary">{{ summaryLabel() }}</span>
+      @if (showSort()) {
+        <app-sort-dropdown
+          [sortBy]="sortBy()"
+          [order]="order()"
+          [disabled]="loading()"
+          (sortChange)="sortChange.emit($event)"
+        />
+      }
+    </div>
+
+    <div class="table-scroll">
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            @if (mode() === 'search' || mode() === 'wishlist') {
+              <th>Category</th>
+            }
+            <th>Stock</th>
+            @if (mode() !== 'search') {
+              <th>Rating</th>
+            }
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr [class.row--muted]="isOutOfStock(product)">
+              <td>
+                <div class="product-cell">
+                  <span class="product-thumb" aria-hidden="true">
+                    @if (product.thumbnail) {
+                      <img [src]="product.thumbnail" [alt]="product.title" loading="lazy" />
+                    } @else {
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect>
+                        <path d="M12 18h.01"></path>
+                      </svg>
+                    }
+                  </span>
+                  <span class="product-title">{{ product.title }}</span>
+                </div>
+              </td>
+
+              <td class="mono price-cell">
+                {{ product.price | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </td>
+
+              @if (mode() === 'search' || mode() === 'wishlist') {
+                <td>
+                  <span class="category-chip mono">{{ product.category }}</span>
+                </td>
+              }
+
+              <td>
+                <app-stock-price-badge
+                  [stock]="product.stock"
+                  [outOfStock]="isOutOfStock(product)"
+                  [showPrice]="false"
+                />
+              </td>
+
+              @if (mode() !== 'search') {
+                <td class="rating-cell mono">
+                  @if (product.rating !== undefined) {
+                    <span class="star" aria-hidden="true">☆</span>
+                    <span>{{ product.rating | number: '1.2-2' }}</span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+              }
+
+              <td class="col-actions">
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [class.icon-btn--heart-active]="wishlistIds().has(product.id)"
+                    [attr.aria-pressed]="wishlistIds().has(product.id)"
+                    [attr.aria-label]="wishlistIds().has(product.id) ? 'Remove from wishlist' : 'Add to wishlist'"
+                    title="Toggle wishlist"
+                    (click)="toggleWishlist.emit(product)"
+                  >
+                    {{ wishlistIds().has(product.id) ? '♥' : '♡' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [disabled]="busyProductId() === product.id"
+                    [attr.aria-label]="isOutOfStock(product) ? 'Mark in stock' : 'Mark out of stock'"
+                    [title]="isOutOfStock(product) ? 'Mark in stock' : 'Mark out of stock'"
+                    (click)="toggleOutOfStock.emit(product)"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn--danger"
+                    [disabled]="busyProductId() === product.id"
+                    aria-label="Delete product"
+                    title="Delete product"
+                    (click)="requestDelete(product)"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M3 6h18"></path>
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (endpointHint() || (showPagination() && total() > 0)) {
+      <div class="table-card__footer">
+        <span class="endpoint-hint mono">{{ endpointHint() }}</span>
+        @if (showPagination()) {
+          <app-pagination
+            [total]="total()"
+            [limit]="limit()"
+            [skip]="skip()"
+            [disabled]="loading()"
+            (pageChange)="pageChange.emit($event)"
+          />
+        }
+      </div>
+    }
+  </div>
+}
+
+<app-confirm-dialog
+  [open]="pendingDeleteProduct() !== null"
+  title="Delete product?"
+  [message]="deleteDialogMessage()"
+  confirmLabel="Delete"
+  cancelLabel="Keep"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

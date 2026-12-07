@@ -1,0 +1,9 @@
+<div
+  class="spinner-wrapper"
+  [class.spinner-wrapper--inline]="inline()"
+  role="status"
+  aria-live="polite"
+>
+  <span class="spinner" aria-hidden="true"></span>
+  <span class="spinner-label">{{ label() }}</span>
+</div>

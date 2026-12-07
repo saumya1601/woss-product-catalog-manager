@@ -1,0 +1,37 @@
+.pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.page-num {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-num:hover:not(:disabled):not(.page-num--active) {
+  background: var(--color-surface-subtle);
+}
+
+.page-num--active {
+  background: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+
+.page-num:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

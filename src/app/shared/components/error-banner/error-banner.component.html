@@ -1,0 +1,50 @@
+@if (message()) {
+  @if (variant() === 'card') {
+    <div class="error-card" role="alert">
+      <div class="error-card__icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+          <path d="M12 9v4"></path>
+          <path d="M12 17h.01"></path>
+        </svg>
+      </div>
+      <h2 class="error-card__title">{{ title() }}</h2>
+      <p class="error-card__text">{{ message() }}</p>
+
+      @if (retryable()) {
+        <button type="button" class="btn btn--danger-outline" (click)="retry.emit()">
+          ↻ Retry
+        </button>
+      }
+
+      @if (detail()) {
+        <div class="error-card__detail mono">{{ detail() }}</div>
+      }
+    </div>
+  } @else {
+    <div class="error-banner" role="alert">
+      <div class="error-banner__content">
+        <strong class="error-banner__title">{{ title() }}</strong>
+        <p class="error-banner__text">{{ message() }}</p>
+      </div>
+
+      <div class="error-banner__actions">
+        @if (retryable()) {
+          <button type="button" class="btn btn--secondary btn--sm" (click)="retry.emit()">
+            Retry
+          </button>
+        }
+        @if (dismissible()) {
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm"
+            aria-label="Dismiss error"
+            (click)="dismiss.emit()"
+          >
+            Dismiss
+          </button>
+        }
+      </div>
+    </div>
+  }
+}

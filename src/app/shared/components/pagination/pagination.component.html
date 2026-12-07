@@ -1,0 +1,38 @@
+@if (total() > 0) {
+  <nav class="pagination" aria-label="Pagination">
+    @if (hasPrevious()) {
+      <button
+        type="button"
+        class="page-num"
+        aria-label="Previous page"
+        [disabled]="disabled()"
+        (click)="previousPage()"
+      >
+        &lt;
+      </button>
+    }
+
+    @for (page of visiblePages(); track page) {
+      <button
+        type="button"
+        class="page-num"
+        [class.page-num--active]="page === currentPage()"
+        [attr.aria-current]="page === currentPage() ? 'page' : null"
+        [disabled]="disabled()"
+        (click)="goToPage(page)"
+      >
+        {{ page }}
+      </button>
+    }
+
+    <button
+      type="button"
+      class="page-num"
+      aria-label="Next page"
+      [disabled]="disabled() || !hasNext()"
+      (click)="nextPage()"
+    >
+      &gt;
+    </button>
+  </nav>
+}

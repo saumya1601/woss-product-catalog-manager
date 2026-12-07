@@ -1,0 +1,13 @@
+<div class="badge-row">
+  @if (showPrice() && price() !== null) {
+    <span class="price-pill mono">{{ price() | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+  }
+  <span
+    class="stock-pill"
+    [class.stock-pill--danger]="statusVariant() === 'danger'"
+    [class.stock-pill--warning]="statusVariant() === 'warning'"
+    [class.stock-pill--success]="statusVariant() === 'success'"
+  >
+    {{ statusLabel() }}
+  </span>
+</div>

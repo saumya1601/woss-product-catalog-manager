@@ -1,0 +1,70 @@
+<article class="card" [class.card--muted]="isOutOfStock()">
+  <div class="card__media">
+    @if (product().thumbnail) {
+      <img
+        [src]="product().thumbnail"
+        [alt]="product().title"
+        loading="lazy"
+        class="card__img"
+      />
+    } @else {
+      <div class="card__placeholder" aria-hidden="true">No Image</div>
+    }
+
+    <button
+      type="button"
+      class="wishlist-btn"
+      [class.wishlist-btn--active]="isWishlisted()"
+      [attr.aria-pressed]="isWishlisted()"
+      [attr.aria-label]="isWishlisted() ? 'Remove from wishlist' : 'Add to wishlist'"
+      (click)="toggleWishlist.emit(product())"
+    >
+      {{ isWishlisted() ? '♥' : '♡' }}
+    </button>
+  </div>
+
+  <div class="card__body">
+    <div class="card__meta">
+      <span class="category-chip">{{ product().category }}</span>
+      @if (product().rating !== undefined) {
+        <span class="rating-chip" aria-label="Product rating">
+          ★ {{ product().rating | number: '1.1-1' }}
+        </span>
+      }
+    </div>
+
+    <h3 class="card__title">{{ product().title }}</h3>
+
+    @if (product().description) {
+      <p class="card__description">{{ product().description }}</p>
+    }
+
+    <div class="card__badge">
+      <app-stock-price-badge
+        [price]="product().price"
+        [stock]="product().stock"
+        [outOfStock]="isOutOfStock()"
+      />
+    </div>
+  </div>
+
+  <footer class="card__actions">
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [disabled]="busy()"
+      (click)="toggleOutOfStock.emit(product())"
+    >
+      {{ isOutOfStock() ? 'Mark In Stock' : 'Mark Out of Stock' }}
+    </button>
+
+    <button
+      type="button"
+      class="btn btn--danger-outline"
+      [disabled]="busy()"
+      (click)="deleteRequested.emit(product())"
+    >
+      Delete
+    </button>
+  </footer>
+</article>
